@@ -2866,7 +2866,8 @@ int libfsxfs_volume_free_blocks_iterate(
                 byte_stream_copy_to_uint32_big_endian( ( agfl_buffer + cell_offset ), active_block );
                 if( active_block != 0xffffffff )
                 {
-                    clear_callback( data, active_block, 1 );
+                    // Convert AG-relative active_block to the physical one
+                    clear_callback( data, ( (uint32_t) ag_no * ag_block_cnt ) + active_block, 1 );
                 }
 
                 slot_idx = ( slot_idx + 1 ) % max_agfl_slots;
