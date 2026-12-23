@@ -1,7 +1,7 @@
 /*
  * Mount handle
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -213,7 +213,12 @@ int mount_handle_initialize(
 		 "%s: unable to clear mount handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *mount_handle );
+
+		*mount_handle = NULL;
+
+		return( -1 );
 	}
 	if( mount_file_system_initialize(
 	     &( ( *mount_handle )->file_system ),
@@ -664,7 +669,7 @@ on_error:
 }
 
 /* Closes the mount handle
- * Returns the 0 if succesful or -1 on error
+ * Returns the 0 if successful or -1 on error
  */
 int mount_handle_close(
      mount_handle_t *mount_handle,

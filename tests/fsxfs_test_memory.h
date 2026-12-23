@@ -1,7 +1,7 @@
 /*
  * Memory allocation functions for testing
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -28,9 +28,26 @@
 extern "C" {
 #endif
 
-#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT ) && !defined( __arm__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) && !defined( __hppa__ ) && !defined( __loongarch__ ) && !defined( __mips__ ) && !defined( __riscv ) && !defined( __sparc__ ) && !defined( HAVE_ASAN )
-#define HAVE_FSXFS_TEST_MEMORY		1
-#endif
+#if defined( HAVE_MEMORY_TESTS )
+
+/* Memory tests only support aarch64, x86 or x86-64 architectures
+ */
+#if defined( __aarch64__ ) || defined( __x86__ ) || defined( __x86_64__ )
+
+/* Memory tests cannot be used in combination with DLLs or CygWin
+ */
+#if !defined( LIBFSXFS_DLL_IMPORT ) && !defined( __CYGWIN__ )
+
+/* Memory tests require dlsym
+ */
+#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ )
+
+#define HAVE_FSXFS_TEST_MEMORY	1
+
+#endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) */
+#endif /* !defined( LIBFSXFS_DLL_IMPORT ) && !defined( __CYGWIN__ ) */
+#endif /* defined( __aarch64__ ) || defined( __x86__ ) || defined( __x86_64__ ) */
+#endif /* defined( HAVE_MEMORY_TESTS ) */
 
 #if defined( HAVE_FSXFS_TEST_MEMORY )
 

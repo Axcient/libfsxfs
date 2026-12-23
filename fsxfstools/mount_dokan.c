@@ -1,7 +1,7 @@
 /*
  * Mount tool dokan functions
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -1445,7 +1445,8 @@ NTSTATUS __stdcall mount_dokan_GetVolumeInformation(
                     wchar_t *file_system_name,
                     DWORD file_system_name_size,
                     DOKAN_FILE_INFO *file_info FSXFSTOOLS_ATTRIBUTE_UNUSED )
-#endif
+#endif /* ( DOKAN_VERSION >= 600 ) && ( DOKAN_VERSION < 800 ) */
+
 {
 	libcerror_error_t *error = NULL;
 	const wchar_t *name      = NULL;

@@ -1,7 +1,7 @@
 /*
  * Library inode_information type test program
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -767,7 +767,8 @@ int fsxfs_test_inode_information_read_file_io_handle(
 
 	/* Test data invalid
 	 */
-/* TODO implement */
+	/* TODO implement
+	 */
 
 	/* Clean up
 	 */
@@ -878,6 +879,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT ) */
+#endif
 }
 

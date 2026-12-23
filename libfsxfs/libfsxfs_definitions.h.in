@@ -1,7 +1,7 @@
 /*
  * The internal definitions
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -51,16 +51,19 @@
 enum LIBFSXFS_ACCESS_FLAGS
 {
 	LIBFSXFS_ACCESS_FLAG_READ					= 0x01,
-/* Reserved: not supported yet */
+	/* Reserved: not supported yet
+	 */
 	LIBFSXFS_ACCESS_FLAG_WRITE					= 0x02
 };
 
 /* The file access macros
  */
 #define LIBFSXFS_OPEN_READ						( LIBFSXFS_ACCESS_FLAG_READ )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBFSXFS_OPEN_WRITE						( LIBFSXFS_ACCESS_FLAG_WRITE )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBFSXFS_OPEN_READ_WRITE					( LIBFSXFS_ACCESS_FLAG_READ | LIBFSXFS_ACCESS_FLAG_WRITE )
 
 /* The path segment separator
@@ -91,11 +94,30 @@ enum LIBFSXFS_EXTENT_FLAGS
 
 #endif /* !defined( HAVE_LOCAL_LIBFSXFS ) */
 
+/* The feature flags
+ */
+enum LIBFSXFS_FEATURE_FLAGS
+{
+	LIBFSXFS_FEATURE_FLAG_DIRECTORY_V2				= 0x2000
+};
+
 /* The secondary feature flags
  */
 enum LIBFSXFS_SECONDARY_FEATURE_FLAGS
 {
 	LIBFSXFS_SECONDARY_FEATURE_FLAG_FILE_TYPE			= 0x00000200UL
+};
+
+/* The incompatible features flags
+ */
+enum LIBFSXFS_INCOMPATIBLE_FEATURES_FLAGS
+{
+	LIBFSXFS_INCOMPATIBLE_FEATURES_FLAG_HAS_FTYPE			= 0x00000001UL,
+	LIBFSXFS_INCOMPATIBLE_FEATURES_FLAG_HAS_SPARSE_INODES		= 0x00000002UL,
+	LIBFSXFS_INCOMPATIBLE_FEATURES_FLAG_HAS_META_UUID		= 0x00000004UL,
+	LIBFSXFS_INCOMPATIBLE_FEATURES_FLAG_HAS_BIGTIME			= 0x00000008UL,
+
+	LIBFSXFS_INCOMPATIBLE_FEATURES_FLAG_HAS_64BIT_EXTENT_COUNTERS	= 0x00000020UL
 };
 
 /* The fork types
@@ -109,6 +131,8 @@ enum LIBFSXFS_FORK_TYPES
 };
 
 #define LIBFSXFS_DIRECTORY_LEAF_OFFSET					0x800000000UL
+
+#define LIBFSXFS_BLOCK_TREE_NUMBER_OF_SUB_NODES				256
 
 #define LIBFSXFS_MAXIMUM_RECURSION_DEPTH				256
 

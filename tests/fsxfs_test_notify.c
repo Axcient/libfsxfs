@@ -1,7 +1,7 @@
 /*
  * Library notification functions test program
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -72,7 +72,8 @@ int fsxfs_test_notify_set_stream(
 
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_set failure */
+	/* TODO test libcnotify_stream_set failure
+	 */
 
 	return( 1 );
 
@@ -177,7 +178,8 @@ int fsxfs_test_notify_stream_close(
 
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_close failure */
+	/* TODO test libcnotify_stream_close failure
+	 */
 
 	return( 1 );
 

@@ -1,7 +1,7 @@
 /*
  * Python file object IO handle functions
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -100,7 +100,12 @@ int pyfsxfs_file_object_io_handle_initialize(
 		 "%s: unable to clear file object IO handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *file_object_io_handle );
+
+		*file_object_io_handle = NULL;
+
+		return( -1 );
 	}
 	( *file_object_io_handle )->file_object = file_object;
 
@@ -205,7 +210,7 @@ on_error:
 }
 
 /* Frees a file object IO handle
- * Returns 1 if succesful or -1 on error
+ * Returns 1 if successful or -1 on error
  */
 int pyfsxfs_file_object_io_handle_free(
      pyfsxfs_file_object_io_handle_t **file_object_io_handle,
@@ -244,7 +249,7 @@ int pyfsxfs_file_object_io_handle_free(
 }
 
 /* Clones (duplicates) the file object IO handle and its attributes
- * Returns 1 if succesful or -1 on error
+ * Returns 1 if successful or -1 on error
  */
 int pyfsxfs_file_object_io_handle_clone(
      pyfsxfs_file_object_io_handle_t **destination_file_object_io_handle,
@@ -465,21 +470,21 @@ ssize_t pyfsxfs_file_object_read_buffer(
 	{
 #if PY_MAJOR_VERSION >= 3
 		method_name = PyUnicode_FromString(
-			       "read" );
+		               "read" );
 #else
 		method_name = PyString_FromString(
-			       "read" );
+		               "read" );
 #endif
 		argument_size = PyLong_FromSize_t(
-				 size );
+		                 size );
 
 		PyErr_Clear();
 
 		method_result = PyObject_CallMethodObjArgs(
-				 file_object,
-				 method_name,
-				 argument_size,
-				 NULL );
+		                 file_object,
+		                 method_name,
+		                 argument_size,
+		                 NULL );
 
 		if( PyErr_Occurred() )
 		{
@@ -536,14 +541,14 @@ ssize_t pyfsxfs_file_object_read_buffer(
 		}
 #if PY_MAJOR_VERSION >= 3
 		result = PyBytes_AsStringAndSize(
-			  method_result,
-			  &safe_buffer,
-			  &safe_read_count );
+		          method_result,
+		          &safe_buffer,
+		          &safe_read_count );
 #else
 		result = PyString_AsStringAndSize(
-			  method_result,
-			  &safe_buffer,
-			  &safe_read_count );
+		          method_result,
+		          &safe_buffer,
+		          &safe_read_count );
 #endif
 		if( result == -1 )
 		{
@@ -724,10 +729,10 @@ ssize_t pyfsxfs_file_object_write_buffer(
 	{
 #if PY_MAJOR_VERSION >= 3
 		method_name = PyUnicode_FromString(
-			       "write" );
+		               "write" );
 #else
 		method_name = PyString_FromString(
-			       "write" );
+		               "write" );
 #endif
 #if PY_MAJOR_VERSION >= 3
 		argument_string = PyBytes_FromStringAndSize(
@@ -741,10 +746,10 @@ ssize_t pyfsxfs_file_object_write_buffer(
 		PyErr_Clear();
 
 		method_result = PyObject_CallMethodObjArgs(
-				 file_object,
-				 method_name,
-				 argument_string,
-				 NULL );
+		                 file_object,
+		                 method_name,
+		                 argument_string,
+		                 NULL );
 
 		if( PyErr_Occurred() )
 		{

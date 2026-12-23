@@ -48,10 +48,9 @@ PKGCONFIG_FILES = \
 	libfsxfs.pc.in
 
 SETUP_PY_FILES = \
+	_build.py \
 	pyproject.toml \
-	setup.cfg \
-	setup.cfg.in \
-	setup.py
+	pyproject.toml.in
 
 SPEC_FILES = \
 	libfsxfs.spec \
@@ -70,14 +69,17 @@ DISTCLEANFILES = \
 	config.log \
 	libfsxfs.pc \
 	libfsxfs.spec \
+	po/Makevars \
 	Makefile \
-	Makefile.in \
-	po/Makevars
+	Makefile.in
 
 pkgconfigdir = $(libdir)/pkgconfig
 
 pkgconfig_DATA = \
 	libfsxfs.pc
+
+check-build: all
+	cd $(srcdir)/tests && $(MAKE) check-build $(AM_MAKEFLAGS)
 
 libtool: @LIBTOOL_DEPS@
 	cd $(srcdir) && $(SHELL) ./config.status --recheck

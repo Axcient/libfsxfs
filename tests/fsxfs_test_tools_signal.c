@@ -1,7 +1,7 @@
 /*
  * Tools signal functions test program
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -75,7 +75,8 @@ on_error:
 
 #if defined( _MSC_VER )
 
-	/* TODO add tests for fsxfstools_signal_initialize_memory_debug */
+	/* TODO add tests for fsxfstools_signal_initialize_memory_debug
+	 */
 
 #endif /* defined( _MSC_VER ) */
 
@@ -191,7 +192,8 @@ int main(
 
 #if defined( _MSC_VER )
 
-	/* TODO add tests for fsxfstools_signal_initialize_memory_debug */
+	/* TODO add tests for fsxfstools_signal_initialize_memory_debug
+	 */
 
 #endif /* defined( _MSC_VER ) */
 

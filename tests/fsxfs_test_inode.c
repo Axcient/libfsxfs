@@ -1,7 +1,7 @@
 /*
  * Library inode type test program
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -20,70 +20,128 @@
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
+#include "fsxfs_test_functions.h"
+#include "fsxfs_test_libbfio.h"
 #include "fsxfs_test_libcerror.h"
 #include "fsxfs_test_libfsxfs.h"
 #include "fsxfs_test_macros.h"
 #include "fsxfs_test_memory.h"
 #include "fsxfs_test_unused.h"
 
+#include "../libfsxfs/libfsxfs_definitions.h"
 #include "../libfsxfs/libfsxfs_extent.h"
 #include "../libfsxfs/libfsxfs_inode.h"
 #include "../libfsxfs/libfsxfs_io_handle.h"
 
-/* ext3 inode */
-uint8_t fsxfs_test_inode_data1[ 128 ] = {
-	0x00, 0x04, 0x00, 0x00, 0x3d, 0x13, 0xc1, 0x3f, 0x44, 0x13, 0xc1, 0x3f, 0x44, 0x13, 0xc1, 0x3f,
-	0x00, 0x00, 0x00, 0x00, 0xf4, 0x01, 0x03, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0xa5, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
-
-/* ext4 inode without EXT4_EXTENTS_FL */
-uint8_t fsxfs_test_inode_data2[ 128 ] = {
-	0xed, 0x41, 0xe8, 0x03, 0x00, 0x04, 0x00, 0x00, 0xdf, 0xc3, 0xd7, 0x49, 0xdf, 0xc3, 0xd7, 0x49,
-	0xdf, 0xc3, 0xd7, 0x49, 0x00, 0x00, 0x00, 0x00, 0xe8, 0x03, 0x03, 0x00, 0x02, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x23, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
-
-/* ext4 inode with EXT4_EXTENTS_FL */
-uint8_t fsxfs_test_inode_data3[ 128 ] = {
-	0xed, 0x41, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0xb4, 0x69, 0x47, 0x55, 0xb4, 0x69, 0x47, 0x55,
-	0xb4, 0x69, 0x47, 0x55, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x02, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0xf3, 0x01, 0x00, 0x04, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x07, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
-
-/* empty inode */
-uint8_t fsxfs_test_inode_data4[ 128 ] = {
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
-
 #if defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT )
 
-/* Tests the libfsxfs_inode_initialize function
+/* Helper to build a valid 256-byte v2 regular file inode with 1 extent
+ * Returns 1 if successful or 0 if not
+ */
+int fsxfs_test_inode_build_v2_data(
+     uint8_t *inode_data,
+     size_t inode_data_size )
+{
+	if( inode_data_size < 256 )
+	{
+		return( 0 );
+	}
+	if( memory_set(
+	     inode_data,
+	     0,
+	     inode_data_size ) == NULL )
+	{
+		return( 0 );
+	}
+	/* Signature "IN"
+	 */
+	inode_data[ 0 ] = 'I';
+	inode_data[ 1 ] = 'N';
+	/* File mode: regular file 0100644 (0x81a4)
+	 */
+	byte_stream_copy_from_uint16_big_endian(
+	 &( inode_data[ 2 ] ),
+	 0x81a4 );
+	/* Format version = 2, fork_type = EXTENTS (2)
+	 */
+	inode_data[ 4 ] = 2;
+	inode_data[ 5 ] = LIBFSXFS_FORK_TYPE_EXTENTS;
+	/* Owner = 1000, group = 1001, links = 3
+	 */
+	byte_stream_copy_from_uint32_big_endian(
+	 &( inode_data[ 8 ] ),
+	 1000 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( inode_data[ 12 ] ),
+	 1001 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( inode_data[ 16 ] ),
+	 3 );
+	/* Access time (offset 32), modification time (40), change time (48)
+	 */
+	byte_stream_copy_from_uint32_big_endian(
+	 &( inode_data[ 32 ] ),
+	 1700000000 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( inode_data[ 36 ] ),
+	 123 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( inode_data[ 40 ] ),
+	 1700000010 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( inode_data[ 44 ] ),
+	 456 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( inode_data[ 48 ] ),
+	 1700000020 );
+	byte_stream_copy_from_uint32_big_endian(
+	 &( inode_data[ 52 ] ),
+	 789 );
+	/* Data size = 1024 (offset 56), number_of_blocks = 2 (offset 64)
+	 */
+	byte_stream_copy_from_uint64_big_endian(
+	 &( inode_data[ 56 ] ),
+	 (uint64_t) 1024 );
+	byte_stream_copy_from_uint64_big_endian(
+	 &( inode_data[ 64 ] ),
+	 (uint64_t) 2 );
+	/* Number of data extents = 1 (offset 76)
+	 */
+	byte_stream_copy_from_uint32_big_endian(
+	 &( inode_data[ 76 ] ),
+	 1 );
+	/* Number of attributes extents = 1 (offset 80), fork offset = 4 (32 bytes -> offset 132), fork type = EXTENTS
+	 */
+	byte_stream_copy_from_uint16_big_endian(
+	 &( inode_data[ 80 ] ),
+	 1 );
+	inode_data[ 82 ] = 4;
+	inode_data[ 83 ] = LIBFSXFS_FORK_TYPE_EXTENTS;
+	/* Data extent 0 at offset 100 (sizeof(fsxfs_inode_v2_t) = 100):
+	 * logical=0, physical=4, blocks=2
+	 */
+	byte_stream_copy_from_uint64_big_endian(
+	 &( inode_data[ 100 + 8 ] ),
+	 (uint64_t) ( ( (uint64_t) 4 << 21 ) | 2 ) );
+	/* Attributes extent 0 at offset 132: logical=0, physical=8, blocks=1
+	 */
+	byte_stream_copy_from_uint64_big_endian(
+	 &( inode_data[ 132 + 8 ] ),
+	 (uint64_t) ( ( (uint64_t) 8 << 21 ) | 1 ) );
+
+	return( 1 );
+}
+
+/* Tests the libfsxfs_inode_initialize and libfsxfs_inode_free functions
  * Returns 1 if successful or 0 if not
  */
 int fsxfs_test_inode_initialize(
@@ -99,10 +157,9 @@ int fsxfs_test_inode_initialize(
 	int test_number                 = 0;
 #endif
 
-	/* Test regular cases
-	 */
 	result = libfsxfs_inode_initialize(
 	          &inode,
+	          256,
 	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
@@ -139,6 +196,24 @@ int fsxfs_test_inode_initialize(
 	 */
 	result = libfsxfs_inode_initialize(
 	          NULL,
+	          256,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSXFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsxfs_inode_initialize(
+	          &inode,
+	          0,
 	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
@@ -157,7 +232,10 @@ int fsxfs_test_inode_initialize(
 
 	result = libfsxfs_inode_initialize(
 	          &inode,
+	          256,
 	          &error );
+
+	inode = NULL;
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -171,20 +249,16 @@ int fsxfs_test_inode_initialize(
 	libcerror_error_free(
 	 &error );
 
-	inode = NULL;
-
 #if defined( HAVE_FSXFS_TEST_MEMORY )
-
 	for( test_number = 0;
 	     test_number < number_of_malloc_fail_tests;
 	     test_number++ )
 	{
-		/* Test libfsxfs_inode_initialize with malloc failing
-		 */
 		fsxfs_test_malloc_attempts_before_fail = test_number;
 
 		result = libfsxfs_inode_initialize(
 		          &inode,
+		          256,
 		          &error );
 
 		if( fsxfs_test_malloc_attempts_before_fail != -1 )
@@ -221,12 +295,11 @@ int fsxfs_test_inode_initialize(
 	     test_number < number_of_memset_fail_tests;
 	     test_number++ )
 	{
-		/* Test libfsxfs_inode_initialize with memset failing
-		 */
 		fsxfs_test_memset_attempts_before_fail = test_number;
 
 		result = libfsxfs_inode_initialize(
 		          &inode,
+		          256,
 		          &error );
 
 		if( fsxfs_test_memset_attempts_before_fail != -1 )
@@ -261,6 +334,22 @@ int fsxfs_test_inode_initialize(
 	}
 #endif /* defined( HAVE_FSXFS_TEST_MEMORY ) */
 
+	result = libfsxfs_inode_free(
+	          NULL,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSXFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:
@@ -278,326 +367,40 @@ on_error:
 	return( 0 );
 }
 
-/* Tests the libfsxfs_inode_free function
+/* Tests libfsxfs_inode_read_data, read_file_io_handle, and all getters
  * Returns 1 if successful or 0 if not
  */
-int fsxfs_test_inode_free(
+int fsxfs_test_inode_read_and_getters(
      void )
 {
-	libcerror_error_t *error = NULL;
-	int result               = 0;
+	uint8_t inode_data[ 512 ];
 
-	/* Test error cases
-	 */
-	result = libfsxfs_inode_free(
-	          NULL,
-	          &error );
+	libbfio_handle_t *file_io_handle = NULL;
+	libcerror_error_t *error         = NULL;
+	libfsxfs_extent_t *extent        = NULL;
+	libfsxfs_inode_t *inode          = NULL;
+	libfsxfs_io_handle_t *io_handle  = NULL;
+	uint64_t data_size               = 0;
+	int64_t posix_time               = 0;
+	uint32_t group_identifier        = 0;
+	uint32_t major_device_number     = 0;
+	uint32_t minor_device_number     = 0;
+	uint32_t number_of_links         = 0;
+	uint32_t owner_identifier        = 0;
+	uint32_t device_identifier       = 0;
+	uint16_t file_mode               = 0;
+	int number_of_extents            = 0;
+	int result                       = 0;
 
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	return( 1 );
-
-on_error:
-	if( error != NULL )
-	{
-		libcerror_error_free(
-		 &error );
-	}
-	return( 0 );
-}
-
-/* Tests the libfsxfs_inode_clone function
- * Returns 1 if successful or 0 if not
- */
-int fsxfs_test_inode_clone(
-     void )
-{
-	libcerror_error_t *error            = NULL;
-	libfsxfs_inode_t *destination_inode = NULL;
-	libfsxfs_inode_t *source_inode      = NULL;
-	int result                          = 0;
-
-#if defined( HAVE_FSXFS_TEST_MEMORY )
-	int number_of_malloc_fail_tests = 2;
-	int test_number                 = 0;
-
-#if defined( OPTIMIZATION_DISABLED )
-	int number_of_memcpy_fail_tests = 1;
-#endif
-#endif /* defined( HAVE_FSXFS_TEST_MEMORY ) */
-
-	/* Initialize test
-	 */
-	result = libfsxfs_inode_initialize(
-	          &source_inode,
-	          &error );
+	result = fsxfs_test_inode_build_v2_data(
+	          inode_data,
+	          256 );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
 	 1 );
 
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "source_inode",
-	 source_inode );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	/* Test regular cases
-	 */
-	result = libfsxfs_inode_clone(
-	          &destination_inode,
-	          source_inode,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "destination_inode",
-	 destination_inode );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	result = libfsxfs_inode_free(
-	          &destination_inode,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "destination_inode",
-	 destination_inode );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	result = libfsxfs_inode_clone(
-	          &destination_inode,
-	          NULL,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "destination_inode",
-	 destination_inode );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	/* Test error cases
-	 */
-	result = libfsxfs_inode_clone(
-	          NULL,
-	          source_inode,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	destination_inode = (libfsxfs_inode_t *) 0x12345678UL;
-
-	result = libfsxfs_inode_clone(
-	          &destination_inode,
-	          source_inode,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	destination_inode = NULL;
-
-#if defined( HAVE_FSXFS_TEST_MEMORY )
-
-	for( test_number = 0;
-	     test_number < number_of_malloc_fail_tests;
-	     test_number++ )
-	{
-		/* Test libfsxfs_inode_clone with malloc failing
-		 */
-		fsxfs_test_malloc_attempts_before_fail = test_number;
-
-		result = libfsxfs_inode_clone(
-		          &destination_inode,
-		          source_inode,
-		          &error );
-
-		if( fsxfs_test_malloc_attempts_before_fail != -1 )
-		{
-			fsxfs_test_malloc_attempts_before_fail = -1;
-
-			if( destination_inode != NULL )
-			{
-				libfsxfs_inode_free(
-				 &destination_inode,
-				 NULL );
-			}
-		}
-		else
-		{
-			FSXFS_TEST_ASSERT_EQUAL_INT(
-			 "result",
-			 result,
-			 -1 );
-
-			FSXFS_TEST_ASSERT_IS_NULL(
-			 "destination_inode",
-			 destination_inode );
-
-			FSXFS_TEST_ASSERT_IS_NOT_NULL(
-			 "error",
-			 error );
-
-			libcerror_error_free(
-			 &error );
-		}
-	}
-#if defined( OPTIMIZATION_DISABLED )
-
-	for( test_number = 0;
-	     test_number < number_of_memcpy_fail_tests;
-	     test_number++ )
-	{
-		/* Test libfsxfs_inode_clone with memcpy failing
-		 */
-		fsxfs_test_memcpy_attempts_before_fail = 0;
-
-		result = libfsxfs_inode_clone(
-		          &destination_inode,
-		          source_inode,
-		          &error );
-
-		if( fsxfs_test_memcpy_attempts_before_fail != -1 )
-		{
-			fsxfs_test_memcpy_attempts_before_fail = -1;
-
-			if( destination_inode != NULL )
-			{
-				libfsxfs_inode_free(
-				 &destination_inode,
-				 NULL );
-			}
-		}
-		else
-		{
-			FSXFS_TEST_ASSERT_EQUAL_INT(
-			 "result",
-			 result,
-			 -1 );
-
-			FSXFS_TEST_ASSERT_IS_NULL(
-			 "destination_inode",
-			 destination_inode );
-
-			FSXFS_TEST_ASSERT_IS_NOT_NULL(
-			 "error",
-			 error );
-
-			libcerror_error_free(
-			 &error );
-		}
-	}
-#endif /* defined( OPTIMIZATION_DISABLED ) */
-#endif /* defined( HAVE_FSXFS_TEST_MEMORY ) */
-
-	/* Clean up
-	 */
-	result = libfsxfs_inode_free(
-	          &source_inode,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "source_inode",
-	 source_inode );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	return( 1 );
-
-on_error:
-	if( error != NULL )
-	{
-		libcerror_error_free(
-		 &error );
-	}
-	if( destination_inode != NULL )
-	{
-		libfsxfs_inode_free(
-		 &destination_inode,
-		 NULL );
-	}
-	if( source_inode != NULL )
-	{
-		libfsxfs_inode_free(
-		 &source_inode,
-		 NULL );
-	}
-	return( 0 );
-}
-
-/* Tests the libfsxfs_inode_read_data function
- * Returns 1 if successful or 0 if not
- */
-int fsxfs_test_inode_read_data(
-     void )
-{
-	libcerror_error_t *error        = NULL;
-	libfsxfs_inode_t *inode         = NULL;
-	libfsxfs_io_handle_t *io_handle = NULL;
-	int result                      = 0;
-
-	/* Initialize test
-	 */
 	result = libfsxfs_io_handle_initialize(
 	          &io_handle,
 	          &error );
@@ -607,20 +410,13 @@ int fsxfs_test_inode_read_data(
 	 result,
 	 1 );
 
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "io_handle",
-	 io_handle );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
 	io_handle->format_version = 4;
-	io_handle->block_size     = 1024;
-	io_handle->inode_size     = 128;
+	io_handle->block_size     = 512;
+	io_handle->inode_size     = 256;
 
 	result = libfsxfs_inode_initialize(
 	          &inode,
+	          256,
 	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
@@ -628,24 +424,10 @@ int fsxfs_test_inode_read_data(
 	 result,
 	 1 );
 
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "inode",
-	 inode );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	/* Test regular cases
-	 */
-	io_handle->format_version = 3;
-	io_handle->inode_size     = 0;
-
-	result = libfsxfs_inode_read_data(
-	          inode,
-	          io_handle,
-	          fsxfs_test_inode_data1,
-	          128,
+	result = fsxfs_test_open_file_io_handle(
+	          &file_io_handle,
+	          inode_data,
+	          256,
 	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
@@ -653,168 +435,251 @@ int fsxfs_test_inode_read_data(
 	 result,
 	 1 );
 
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	io_handle->format_version = 4;
-	io_handle->inode_size     = 128;
-
-	result = libfsxfs_inode_read_data(
+	result = libfsxfs_inode_read_file_io_handle(
 	          inode,
 	          io_handle,
-	          fsxfs_test_inode_data2,
-	          128,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	io_handle->format_version = 4;
-	io_handle->inode_size     = 128;
-
-	result = libfsxfs_inode_read_data(
-	          inode,
-	          io_handle,
-	          fsxfs_test_inode_data3,
-	          128,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "inode->is_empty",
-	 inode->is_empty,
-	 0 );
-
-	io_handle->format_version = 2;
-	io_handle->inode_size     = 0;
-
-	result = libfsxfs_inode_read_data(
-	          inode,
-	          io_handle,
-	          fsxfs_test_inode_data4,
-	          128,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "inode->is_empty",
-	 inode->is_empty,
-	 1 );
-
-	/* Test error cases
-	 */
-	io_handle->format_version = 3;
-	io_handle->inode_size     = 0;
-
-	result = libfsxfs_inode_read_data(
-	          NULL,
-	          io_handle,
-	          fsxfs_test_inode_data1,
-	          128,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	result = libfsxfs_inode_read_data(
-	          inode,
-	          NULL,
-	          fsxfs_test_inode_data1,
-	          128,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	result = libfsxfs_inode_read_data(
-	          inode,
-	          io_handle,
-	          NULL,
-	          128,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	result = libfsxfs_inode_read_data(
-	          inode,
-	          io_handle,
-	          fsxfs_test_inode_data1,
-	          (size_t) SSIZE_MAX + 1,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	result = libfsxfs_inode_read_data(
-	          inode,
-	          io_handle,
-	          fsxfs_test_inode_data1,
+	          file_io_handle,
 	          0,
 	          &error );
 
 	FSXFS_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test getters on v2 inode
+	 */
+	result = libfsxfs_inode_get_file_mode(
+	          inode,
+	          &file_mode,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_EQUAL_UINT16(
+	 "file_mode",
+	 file_mode,
+	 (uint16_t) 0x81a4 );
+
+	result = libfsxfs_inode_get_owner_identifier(
+	          inode,
+	          &owner_identifier,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_EQUAL_UINT32(
+	 "owner_identifier",
+	 owner_identifier,
+	 (uint32_t) 1000 );
+
+	result = libfsxfs_inode_get_group_identifier(
+	          inode,
+	          &group_identifier,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_EQUAL_UINT32(
+	 "group_identifier",
+	 group_identifier,
+	 (uint32_t) 1001 );
+
+	result = libfsxfs_inode_get_number_of_links(
+	          inode,
+	          &number_of_links,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_EQUAL_UINT32(
+	 "number_of_links",
+	 number_of_links,
+	 (uint32_t) 3 );
+
+	result = libfsxfs_inode_get_data_size(
+	          inode,
+	          &data_size,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_EQUAL_UINT64(
+	 "data_size",
+	 data_size,
+	 (uint64_t) 1024 );
+
+	result = libfsxfs_inode_get_access_time(
+	          inode,
+	          &posix_time,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT64(
+	 "access_time",
+	 posix_time,
+	 (int64_t) 1700000000000000123LL );
+
+	result = libfsxfs_inode_get_modification_time(
+	          inode,
+	          &posix_time,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT64(
+	 "modification_time",
+	 posix_time,
+	 (int64_t) 1700000010000000456LL );
+
+	result = libfsxfs_inode_get_inode_change_time(
+	          inode,
+	          &posix_time,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT64(
+	 "inode_change_time",
+	 posix_time,
+	 (int64_t) 1700000020000000789LL );
+
+	result = libfsxfs_inode_get_creation_time(
+	          inode,
+	          &posix_time,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libfsxfs_inode_get_device_identifier(
+	          inode,
+	          &device_identifier,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libfsxfs_inode_get_device_number(
+	          inode,
+	          &major_device_number,
+	          &minor_device_number,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libfsxfs_inode_get_number_of_data_extents(
+	          inode,
+	          &number_of_extents,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "number_of_extents",
+	 number_of_extents,
+	 1 );
+
+	result = libfsxfs_inode_get_data_extent_by_index(
+	          inode,
+	          0,
+	          &extent,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_IS_NOT_NULL(
+	 "extent",
+	 extent );
+
+	result = libfsxfs_inode_get_number_of_attributes_extents(
+	          inode,
+	          &number_of_extents,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "number_of_extents",
+	 number_of_extents,
+	 1 );
+
+	extent = NULL;
+
+	result = libfsxfs_inode_get_attributes_extent_by_index(
+	          inode,
+	          0,
+	          &extent,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSXFS_TEST_ASSERT_IS_NOT_NULL(
+	 "extent",
+	 extent );
+
+	/* Test invalid signature error case
+	 */
+	inode_data[ 0 ] = 'X';
+
+	result = libfsxfs_inode_read_data(
+	          inode,
+	          io_handle,
+	          inode_data,
+	          256,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
 	 -1 );
 
 	FSXFS_TEST_ASSERT_IS_NOT_NULL(
@@ -824,8 +689,47 @@ int fsxfs_test_inode_read_data(
 	libcerror_error_free(
 	 &error );
 
+	/* Test NULL argument error cases
+	 */
+	result = libfsxfs_inode_read_data(
+	          NULL,
+	          io_handle,
+	          inode_data,
+	          256,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsxfs_inode_get_file_mode(
+	          NULL,
+	          &file_mode,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Clean up
 	 */
+	result = fsxfs_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	FSXFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
 	result = libfsxfs_inode_free(
 	          &inode,
 	          &error );
@@ -834,14 +738,6 @@ int fsxfs_test_inode_read_data(
 	 "result",
 	 result,
 	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "inode",
-	 inode );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
 
 	result = libfsxfs_io_handle_free(
 	          &io_handle,
@@ -852,14 +748,6 @@ int fsxfs_test_inode_read_data(
 	 result,
 	 1 );
 
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "io_handle",
-	 io_handle );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
 	return( 1 );
 
 on_error:
@@ -867,6 +755,12 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
 	}
 	if( inode != NULL )
 	{
@@ -879,525 +773,6 @@ on_error:
 		libfsxfs_io_handle_free(
 		 &io_handle,
 		 NULL );
-	}
-	return( 0 );
-}
-
-/* Tests the libfsxfs_inode_get_number_of_extents function
- * Returns 1 if successful or 0 if not
- */
-int fsxfs_test_inode_get_number_of_extents(
-     libfsxfs_inode_t *inode )
-{
-	libcerror_error_t *error = NULL;
-	int number_of_extents    = 0;
-	int result               = 0;
-
-	/* Test regular cases
-	 */
-	result = libfsxfs_inode_get_number_of_extents(
-	          inode,
-	          &number_of_extents,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	/* Test error cases
-	 */
-	result = libfsxfs_inode_get_number_of_extents(
-	          NULL,
-	          &number_of_extents,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	result = libfsxfs_inode_get_number_of_extents(
-	          inode,
-	          NULL,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	return( 1 );
-
-on_error:
-	if( error != NULL )
-	{
-		libcerror_error_free(
-		 &error );
-	}
-	return( 0 );
-}
-
-/* Tests the libfsxfs_inode_get_extent_by_index function
- * Returns 1 if successful or 0 if not
- */
-int fsxfs_test_inode_get_extent_by_index(
-     libfsxfs_inode_t *inode )
-{
-	libcerror_error_t *error  = NULL;
-	libfsxfs_extent_t *extent = NULL;
-	int result                = 0;
-
-	/* Test regular cases
-	 */
-	result = libfsxfs_inode_get_extent_by_index(
-	          inode,
-	          0,
-	          &extent,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	/* Test error cases
-	 */
-	result = libfsxfs_inode_get_extent_by_index(
-	          NULL,
-	          0,
-	          &extent,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	result = libfsxfs_inode_get_extent_by_index(
-	          inode,
-	          0,
-	          NULL,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	return( 1 );
-
-on_error:
-	if( error != NULL )
-	{
-		libcerror_error_free(
-		 &error );
-	}
-	return( 0 );
-}
-
-/* Tests the libfsxfs_inode_get_access_time function
- * Returns 1 if successful or 0 if not
- */
-int fsxfs_test_inode_get_access_time(
-     libfsxfs_inode_t *inode )
-{
-	libcerror_error_t *error = NULL;
-	int64_t posix_time       = 0;
-	int result               = 0;
-
-	/* Test regular cases
-	 */
-	result = libfsxfs_inode_get_access_time(
-	          inode,
-	          &posix_time,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	/* Test error cases
-	 */
-	result = libfsxfs_inode_get_access_time(
-	          NULL,
-	          &posix_time,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	result = libfsxfs_inode_get_access_time(
-	          inode,
-	          NULL,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	return( 1 );
-
-on_error:
-	if( error != NULL )
-	{
-		libcerror_error_free(
-		 &error );
-	}
-	return( 0 );
-}
-
-/* Tests the libfsxfs_inode_get_creation_time function
- * Returns 1 if successful or 0 if not
- */
-int fsxfs_test_inode_get_creation_time(
-     libfsxfs_inode_t *inode )
-{
-	libcerror_error_t *error = NULL;
-	int64_t posix_time       = 0;
-	int creation_time_is_set = 0;
-	int result               = 0;
-
-	/* Test regular cases
-	 */
-	result = libfsxfs_inode_get_creation_time(
-	          inode,
-	          &posix_time,
-	          &error );
-
-	FSXFS_TEST_ASSERT_NOT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	creation_time_is_set = result;
-
-	/* Test error cases
-	 */
-	result = libfsxfs_inode_get_creation_time(
-	          NULL,
-	          &posix_time,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	if( creation_time_is_set != 0 )
-	{
-		result = libfsxfs_inode_get_creation_time(
-		          inode,
-		          NULL,
-		          &error );
-
-		FSXFS_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
-
-		FSXFS_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
-
-		libcerror_error_free(
-		 &error );
-	}
-	return( 1 );
-
-on_error:
-	if( error != NULL )
-	{
-		libcerror_error_free(
-		 &error );
-	}
-	return( 0 );
-}
-
-/* Tests the libfsxfs_inode_get_inode_change_time function
- * Returns 1 if successful or 0 if not
- */
-int fsxfs_test_inode_get_inode_change_time(
-     libfsxfs_inode_t *inode )
-{
-	libcerror_error_t *error = NULL;
-	int64_t posix_time       = 0;
-	int result               = 0;
-
-	/* Test regular cases
-	 */
-	result = libfsxfs_inode_get_inode_change_time(
-	          inode,
-	          &posix_time,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	/* Test error cases
-	 */
-	result = libfsxfs_inode_get_inode_change_time(
-	          NULL,
-	          &posix_time,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	result = libfsxfs_inode_get_inode_change_time(
-	          inode,
-	          NULL,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	return( 1 );
-
-on_error:
-	if( error != NULL )
-	{
-		libcerror_error_free(
-		 &error );
-	}
-	return( 0 );
-}
-
-/* Tests the libfsxfs_inode_get_modification_time function
- * Returns 1 if successful or 0 if not
- */
-int fsxfs_test_inode_get_modification_time(
-     libfsxfs_inode_t *inode )
-{
-	libcerror_error_t *error = NULL;
-	int64_t posix_time       = 0;
-	int result               = 0;
-
-	/* Test regular cases
-	 */
-	result = libfsxfs_inode_get_modification_time(
-	          inode,
-	          &posix_time,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	/* Test error cases
-	 */
-	result = libfsxfs_inode_get_modification_time(
-	          NULL,
-	          &posix_time,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	result = libfsxfs_inode_get_modification_time(
-	          inode,
-	          NULL,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	return( 1 );
-
-on_error:
-	if( error != NULL )
-	{
-		libcerror_error_free(
-		 &error );
-	}
-	return( 0 );
-}
-
-/* Tests the libfsxfs_inode_get_deletion_time function
- * Returns 1 if successful or 0 if not
- */
-int fsxfs_test_inode_get_deletion_time(
-     libfsxfs_inode_t *inode )
-{
-	libcerror_error_t *error = NULL;
-	int32_t posix_time       = 0;
-	int result               = 0;
-
-	/* Test regular cases
-	 */
-	result = libfsxfs_inode_get_deletion_time(
-	          inode,
-	          &posix_time,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	/* Test error cases
-	 */
-	result = libfsxfs_inode_get_deletion_time(
-	          NULL,
-	          &posix_time,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	result = libfsxfs_inode_get_deletion_time(
-	          inode,
-	          NULL,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 -1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "error",
-	 error );
-
-	libcerror_error_free(
-	 &error );
-
-	return( 1 );
-
-on_error:
-	if( error != NULL )
-	{
-		libcerror_error_free(
-		 &error );
 	}
 	return( 0 );
 }
@@ -1416,13 +791,6 @@ int main(
      char * const argv[] FSXFS_TEST_ATTRIBUTE_UNUSED )
 #endif
 {
-#if defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT )
-	libcerror_error_t *error        = NULL;
-	libfsxfs_inode_t *inode         = NULL;
-	libfsxfs_io_handle_t *io_handle = NULL;
-	int result                      = 0;
-#endif
-
 	FSXFS_TEST_UNREFERENCED_PARAMETER( argc )
 	FSXFS_TEST_UNREFERENCED_PARAMETER( argv )
 
@@ -1433,172 +801,8 @@ int main(
 	 fsxfs_test_inode_initialize );
 
 	FSXFS_TEST_RUN(
-	 "libfsxfs_inode_free",
-	 fsxfs_test_inode_free );
-
-	FSXFS_TEST_RUN(
-	 "libfsxfs_inode_clone",
-	 fsxfs_test_inode_clone );
-
-	FSXFS_TEST_RUN(
-	 "libfsxfs_inode_read_data",
-	 fsxfs_test_inode_read_data );
-
-	/* TODO: add tests for libfsxfs_inode_read_element_data */
-
-#if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
-
-	/* Initialize inode for tests
-	 */
-	result = libfsxfs_io_handle_initialize(
-	          &io_handle,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "io_handle",
-	 io_handle );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	io_handle->format_version = 4;
-	io_handle->block_size     = 1024;
-	io_handle->inode_size     = 128;
-
-	result = libfsxfs_inode_initialize(
-	          &inode,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NOT_NULL(
-	 "inode",
-	 inode );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	result = libfsxfs_inode_read_data(
-	          inode,
-	          io_handle,
-	          fsxfs_test_inode_data3,
-	          128,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	result = libfsxfs_inode_read_data_reference(
-	          inode,
-	          io_handle,
-	          NULL,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	FSXFS_TEST_RUN_WITH_ARGS(
-	 "libfsxfs_inode_get_number_of_extents",
-	 fsxfs_test_inode_get_number_of_extents,
-	 inode );
-
-	FSXFS_TEST_RUN_WITH_ARGS(
-	 "libfsxfs_inode_get_extent_by_index",
-	 fsxfs_test_inode_get_extent_by_index,
-	 inode );
-
-	FSXFS_TEST_RUN_WITH_ARGS(
-	 "libfsxfs_inode_get_access_time",
-	 fsxfs_test_inode_get_access_time,
-	 inode );
-
-	FSXFS_TEST_RUN_WITH_ARGS(
-	 "libfsxfs_inode_get_access_time",
-	 fsxfs_test_inode_get_access_time,
-	 inode );
-
-	FSXFS_TEST_RUN_WITH_ARGS(
-	 "libfsxfs_inode_get_creation_time",
-	 fsxfs_test_inode_get_creation_time,
-	 inode );
-
-	FSXFS_TEST_RUN_WITH_ARGS(
-	 "libfsxfs_inode_get_modification_time",
-	 fsxfs_test_inode_get_modification_time,
-	 inode );
-
-	FSXFS_TEST_RUN_WITH_ARGS(
-	 "libfsxfs_inode_get_deletion_time",
-	 fsxfs_test_inode_get_deletion_time,
-	 inode );
-
-/* TODO add test for libfsxfs_inode_get_file_mode */
-
-/* TODO add test for libfsxfs_inode_get_user_identifier */
-
-/* TODO add test for libfsxfs_inode_get_group_identifier */
-
-/* TODO add test for libfsxfs_inode_read_element_data */
-
-	/* Clean up
-	 */
-	result = libfsxfs_inode_free(
-	          &inode,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "inode",
-	 inode );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-	result = libfsxfs_io_handle_free(
-	          &io_handle,
-	          &error );
-
-	FSXFS_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 result,
-	 1 );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "io_handle",
-	 io_handle );
-
-	FSXFS_TEST_ASSERT_IS_NULL(
-	 "error",
-	 error );
-
-#endif /* !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 ) */
+	 "libfsxfs_inode_read_and_getters",
+	 fsxfs_test_inode_read_and_getters );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT ) */
 
@@ -1607,25 +811,7 @@ int main(
 #if defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT )
 
 on_error:
-	if( error != NULL )
-	{
-		libcerror_error_free(
-		 &error );
-	}
-	if( inode != NULL )
-	{
-		libfsxfs_inode_free(
-		 &inode,
-		 NULL );
-	}
-	if( io_handle != NULL )
-	{
-		libfsxfs_io_handle_free(
-		 &io_handle,
-		 NULL );
-	}
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSXFS_DLL_IMPORT ) */
+#endif
 }
-

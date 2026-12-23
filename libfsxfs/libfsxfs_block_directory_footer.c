@@ -1,7 +1,7 @@
 /*
  * Block directory footer functions
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -90,7 +90,12 @@ int libfsxfs_block_directory_footer_initialize(
 		 "%s: unable to clear block directory footer.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *block_directory_footer );
+
+		*block_directory_footer = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

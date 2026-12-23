@@ -1,7 +1,7 @@
 /*
  * Info handle
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -36,6 +36,7 @@
 #include "fsxfstools_libfsxfs.h"
 #include "fsxfstools_libhmac.h"
 #include "fsxfstools_libuna.h"
+#include "fsxfstools_unused.h"
 #include "info_handle.h"
 
 #if !defined( LIBFSXFS_HAVE_BFIO )
@@ -226,7 +227,12 @@ int info_handle_initialize(
 		 "%s: unable to clear info handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *info_handle );
+
+		*info_handle = NULL;
+
+		return( -1 );
 	}
 	if( libbfio_file_range_initialize(
 	     &( ( *info_handle )->input_file_io_handle ),
@@ -596,7 +602,7 @@ on_error:
 }
 
 /* Closes the input
- * Returns the 0 if succesful or -1 on error
+ * Returns the 0 if successful or -1 on error
  */
 int info_handle_close_input(
      info_handle_t *info_handle,
@@ -990,10 +996,10 @@ on_error:
 	return( -1 );
 }
 
-/* Prints a nano seconds POSIX time value
+/* Prints a nanoseconds POSIX time value
  * Returns 1 if successful or -1 on error
  */
-int info_handle_posix_time_in_nano_seconds_value_fprint(
+int info_handle_posix_time_in_nanoseconds_value_fprint(
      info_handle_t *info_handle,
      const char *value_name,
      int64_t value_64bit,
@@ -1002,7 +1008,7 @@ int info_handle_posix_time_in_nano_seconds_value_fprint(
 	system_character_t date_time_string[ 32 ];
 
 	libfdatetime_posix_time_t *posix_time = NULL;
-	static char *function                 = "info_handle_posix_time_in_nano_seconds_value_fprint";
+	static char *function                 = "info_handle_posix_time_in_nanoseconds_value_fprint";
 	int result                            = 0;
 
 	if( info_handle == NULL )
@@ -1055,18 +1061,18 @@ int info_handle_posix_time_in_nano_seconds_value_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libfdatetime_posix_time_copy_to_utf16_string(
-			  posix_time,
-			  (uint16_t *) date_time_string,
-			  32,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_ISO8601 | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
-			  error );
+		          posix_time,
+		          (uint16_t *) date_time_string,
+		          32,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_ISO8601 | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
+		          error );
 #else
 		result = libfdatetime_posix_time_copy_to_utf8_string(
-			  posix_time,
-			  (uint8_t *) date_time_string,
-			  32,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_ISO8601 | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
-			  error );
+		          posix_time,
+		          (uint8_t *) date_time_string,
+		          32,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_ISO8601 | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -1109,6 +1115,132 @@ on_error:
 		 NULL );
 	}
 	return( -1 );
+}
+
+/* Prints the compatible features flags to the notify stream
+ */
+void info_handle_compatible_features_flags_fprint(
+      uint32_t compatible_features_flags FSXFSTOOLS_ATTRIBUTE_UNUSED,
+      FILE *notify_stream FSXFSTOOLS_ATTRIBUTE_UNUSED )
+{
+	FSXFSTOOLS_UNREFERENCED_PARAMETER( compatible_features_flags )
+	FSXFSTOOLS_UNREFERENCED_PARAMETER( notify_stream )
+}
+
+/* Prints the read-only compatible features flags to the notify stream
+ */
+void info_handle_read_only_compatible_features_flags_fprint(
+      uint32_t read_only_compatible_features_flags,
+      FILE *notify_stream )
+{
+	if( ( read_only_compatible_features_flags & 0x00000001UL ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(XFS_SB_FEAT_RO_COMPAT_FINOBT)\n" );
+	}
+	if( ( read_only_compatible_features_flags & 0x00000002UL ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(XFS_SB_FEAT_RO_COMPAT_RMAPBT)\n" );
+	}
+	if( ( read_only_compatible_features_flags & 0x00000004UL ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(XFS_SB_FEAT_RO_COMPAT_REFLINK)\n" );
+	}
+	if( ( read_only_compatible_features_flags & 0x00000008UL ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(XFS_SB_FEAT_RO_COMPAT_INOBTCNT)\n" );
+	}
+}
+
+/* Prints the incompatible features flags to the notify stream
+ */
+void info_handle_incompatible_features_flags_fprint(
+      uint32_t incompatible_features_flags,
+      FILE *notify_stream )
+{
+	if( ( incompatible_features_flags & 0x00000001UL ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(XFS_SB_FEAT_INCOMPAT_FTYPE)\n" );
+	}
+	if( ( incompatible_features_flags & 0x00000002UL ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(XFS_SB_FEAT_INCOMPAT_SPINODES)\n" );
+	}
+	if( ( incompatible_features_flags & 0x00000004UL ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(XFS_SB_FEAT_INCOMPAT_META_UUID)\n" );
+	}
+	if( ( incompatible_features_flags & 0x00000008UL ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(XFS_SB_FEAT_INCOMPAT_BIGTIME)\n" );
+	}
+	if( ( incompatible_features_flags & 0x00000010UL ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(XFS_SB_FEAT_INCOMPAT_NEEDSREPAIR)\n" );
+	}
+	if( ( incompatible_features_flags & 0x00000020UL ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(XFS_SB_FEAT_INCOMPAT_NREXT64)\n" );
+	}
+	if( ( incompatible_features_flags & 0x00000040UL ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(XFS_SB_FEAT_INCOMPAT_EXCHRANGE)\n" );
+	}
+	if( ( incompatible_features_flags & 0x00000080UL ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(XFS_SB_FEAT_INCOMPAT_PARENT)\n" );
+	}
+	if( ( incompatible_features_flags & 0x00000100UL ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(XFS_SB_FEAT_INCOMPAT_METADIR)\n" );
+	}
+	if( ( incompatible_features_flags & 0x00000200UL ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(XFS_SB_FEAT_INCOMPAT_ZONED)\n" );
+	}
+	if( ( incompatible_features_flags & 0x00000400UL ) != 0 )
+	{
+		fprintf(
+		 notify_stream,
+		 "\t\t(XFS_SB_FEAT_INCOMPAT_ZONE_GAPS)\n" );
+	}
+}
+
+/* Prints the journal incompatible features flags to the notify stream
+ */
+void info_handle_journal_incompatible_features_flags_fprint(
+      uint32_t journal_incompatible_features_flags FSXFSTOOLS_ATTRIBUTE_UNUSED,
+      FILE *notify_stream FSXFSTOOLS_ATTRIBUTE_UNUSED )
+{
+	FSXFSTOOLS_UNREFERENCED_PARAMETER( journal_incompatible_features_flags )
+	FSXFSTOOLS_UNREFERENCED_PARAMETER( notify_stream )
 }
 
 /* Prints a file entry value with name
@@ -1280,7 +1412,8 @@ int info_handle_file_entry_value_with_name_fprint(
 
 		goto on_error;
 	}
-/* TODO move into function */
+	/* TODO move into function
+	 */
 	if( ( file_mode & 0x0001 ) != 0 )
 	{
 		file_mode_string[ 9 ] = 'x';
@@ -1570,7 +1703,7 @@ int info_handle_file_entry_value_with_name_fprint(
 		 "\tSize\t\t\t: %" PRIu64 "\n",
 		 size );
 
-		if( info_handle_posix_time_in_nano_seconds_value_fprint(
+		if( info_handle_posix_time_in_nanoseconds_value_fprint(
 		     info_handle,
 		     "\tModification time\t",
 		     modification_time,
@@ -1585,7 +1718,7 @@ int info_handle_file_entry_value_with_name_fprint(
 
 			goto on_error;
 		}
-		if( info_handle_posix_time_in_nano_seconds_value_fprint(
+		if( info_handle_posix_time_in_nanoseconds_value_fprint(
 		     info_handle,
 		     "\tInode change time\t",
 		     inode_change_time,
@@ -1600,7 +1733,7 @@ int info_handle_file_entry_value_with_name_fprint(
 
 			goto on_error;
 		}
-		if( info_handle_posix_time_in_nano_seconds_value_fprint(
+		if( info_handle_posix_time_in_nanoseconds_value_fprint(
 		     info_handle,
 		     "\tAccess time\t\t",
 		     access_time,
@@ -1617,7 +1750,7 @@ int info_handle_file_entry_value_with_name_fprint(
 		}
 		if( has_creation_time != 0 )
 		{
-			if( info_handle_posix_time_in_nano_seconds_value_fprint(
+			if( info_handle_posix_time_in_nanoseconds_value_fprint(
 			     info_handle,
 			     "\tCreation time\t\t",
 			     creation_time,
@@ -2232,7 +2365,7 @@ int info_handle_file_entries_fprint(
 	uint64_t file_entry_identifier  = 0;
 	uint32_t number_of_file_entries = 0;
 
-#ifdef TODO
+#if defined( TODO )
 	if( libfsxfs_volume_get_number_of_file_entries(
 	     info_handle->input_volume,
 	     &number_of_file_entries,
@@ -2282,7 +2415,7 @@ int info_handle_file_entry_fprint_by_identifier(
 	libfsxfs_file_entry_t *file_entry = NULL;
 	static char *function             = "info_handle_file_entry_fprint_by_identifier";
 
-#ifdef TODO
+#if defined( TODO )
 	int is_empty                      = 0;
 #endif
 
@@ -2324,7 +2457,7 @@ int info_handle_file_entry_fprint_by_identifier(
 	 "File entry: %" PRIu64 " information:\n",
 	 file_entry_identifier );
 
-#ifdef TODO
+#if defined( TODO )
 	is_empty = libfsxfs_file_entry_is_empty(
 	            file_entry,
 	            error );
@@ -2347,9 +2480,11 @@ int info_handle_file_entry_fprint_by_identifier(
 		 "\tIs empty\n" );
 	}
 	else
-#endif /* TODO */
+#endif /* defined( TODO ) */
+
 	{
-/* TODO implement is allocated */
+		/* TODO implement is allocated
+		 */
 		if( info_handle_file_entry_value_with_name_fprint(
 		     info_handle,
 		     file_entry,
@@ -2407,9 +2542,9 @@ int info_handle_file_entry_fprint_by_path(
      libcerror_error_t **error )
 {
 	libfsxfs_file_entry_t *file_entry = NULL;
-	static char *function              = "info_handle_file_entry_fprint_by_path";
-	size_t path_length                 = 0;
-	int result                         = 0;
+	static char *function             = "info_handle_file_entry_fprint_by_path";
+	size_t path_length                = 0;
+	int result                        = 0;
 
 	if( info_handle == NULL )
 	{
@@ -2646,11 +2781,15 @@ int info_handle_volume_fprint(
      info_handle_t *info_handle,
      libcerror_error_t **error )
 {
-	system_character_t *value_string = NULL;
-	static char *function            = "info_handle_volume_fprint";
-	size_t value_string_size         = 0;
-	uint8_t format_version           = 0;
-	int result                       = 0;
+	system_character_t *value_string             = NULL;
+	static char *function                        = "info_handle_volume_fprint";
+	size_t value_string_size                     = 0;
+	uint32_t compatible_features_flags           = 0;
+	uint32_t incompatible_features_flags         = 0;
+	uint32_t journal_incompatible_features_flags = 0;
+	uint32_t read_only_compatible_features_flags = 0;
+	uint8_t format_version                       = 0;
+	int result                                   = 0;
 
 	if( info_handle == NULL )
 	{
@@ -2770,7 +2909,63 @@ int info_handle_volume_fprint(
 	 info_handle->notify_stream,
 	 "\n" );
 
-/* TODO print more info */
+	if( format_version == 5 )
+	{
+		if( libfsxfs_volume_get_features_flags(
+		     info_handle->input_volume,
+		     &compatible_features_flags,
+		     &read_only_compatible_features_flags,
+		     &incompatible_features_flags,
+		     &journal_incompatible_features_flags,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve feature flags.",
+			 function );
+
+			goto on_error;
+		}
+		fprintf(
+		 info_handle->notify_stream,
+		 "\tCompatible features\t\t: 0x%08" PRIx32 "\n",
+		 compatible_features_flags );
+
+		info_handle_compatible_features_flags_fprint(
+		 compatible_features_flags,
+		 info_handle->notify_stream );
+
+		fprintf(
+		 info_handle->notify_stream,
+		 "\tRead-only compatible features\t: 0x%08" PRIx32 "\n",
+		 read_only_compatible_features_flags );
+
+		info_handle_read_only_compatible_features_flags_fprint(
+		 read_only_compatible_features_flags,
+		 info_handle->notify_stream );
+
+		fprintf(
+		 info_handle->notify_stream,
+		 "\tIncompatible features\t\t: 0x%08" PRIx32 "\n",
+		 incompatible_features_flags );
+
+		info_handle_incompatible_features_flags_fprint(
+		 incompatible_features_flags,
+		 info_handle->notify_stream );
+
+		fprintf(
+		 info_handle->notify_stream,
+		 "\tJournal incompatible features\t: 0x%08" PRIx32 "\n",
+		 journal_incompatible_features_flags );
+
+		info_handle_journal_incompatible_features_flags_fprint(
+		 journal_incompatible_features_flags,
+		 info_handle->notify_stream );
+	}
+	/* TODO print more info
+	 */
 
 	fprintf(
 	 info_handle->notify_stream,
