@@ -1,7 +1,7 @@
 /*
  * The buffer data handle functions
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -112,7 +112,12 @@ int libfsxfs_buffer_data_handle_initialize(
 		 "%s: unable to clear data handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *data_handle );
+
+		*data_handle = NULL;
+
+		return( -1 );
 	}
 	( *data_handle )->data      = data;
 	( *data_handle )->data_size = data_size;

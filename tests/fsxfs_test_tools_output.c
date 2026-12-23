@@ -1,7 +1,7 @@
 /*
  * Tools output functions test program
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -91,11 +91,14 @@ int main(
 	 "fsxfstools_output_initialize",
 	 fsxfs_test_tools_output_initialize )
 
-	/* TODO add tests for fsxfstools_output_copyright_fprint */
+	/* TODO add tests for fsxfstools_output_copyright_fprint
+	 */
 
-	/* TODO add tests for fsxfstools_output_version_fprint */
+	/* TODO add tests for fsxfstools_output_version_fprint
+	 */
 
-	/* TODO add tests for fsxfstools_output_version_detailed_fprint */
+	/* TODO add tests for fsxfstools_output_version_detailed_fprint
+	 */
 
 	return( EXIT_SUCCESS );
 

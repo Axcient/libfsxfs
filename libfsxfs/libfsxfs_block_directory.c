@@ -1,7 +1,7 @@
 /*
  * Block directory functions
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -24,12 +24,12 @@
 #include <memory.h>
 #include <types.h>
 
-#include "libfsxfs_debug.h"
-#include "libfsxfs_definitions.h"
-#include "libfsxfs_directory_entry.h"
 #include "libfsxfs_block_directory.h"
 #include "libfsxfs_block_directory_footer.h"
 #include "libfsxfs_block_directory_header.h"
+#include "libfsxfs_debug.h"
+#include "libfsxfs_definitions.h"
+#include "libfsxfs_directory_entry.h"
 #include "libfsxfs_io_handle.h"
 #include "libfsxfs_libbfio.h"
 #include "libfsxfs_libcdata.h"
@@ -554,13 +554,15 @@ int libfsxfs_block_directory_read_data(
 		if( ( name_size == 1 )
 		 && ( data[ data_offset ] == '.' ) )
 		{
-			/* Ignore self directory entry "." */
+			/* Ignore self directory entry "."
+			 */
 		}
 		else if( ( name_size == 2 )
 		      && ( data[ data_offset ] == '.' )
 		      && ( data[ data_offset + 1 ] == '.' ) )
 		{
-			/* Ignore parent directory entry ".." */
+			/* Ignore parent directory entry ".."
+			 */
 		}
 		else
 		{

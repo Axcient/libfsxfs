@@ -1,7 +1,7 @@
 /*
  * Python object definition of the sequence and iterator object of extended attributes
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -161,7 +161,7 @@ PyObject *pyfsxfs_extended_attributes_new(
            int number_of_items )
 {
 	pyfsxfs_extended_attributes_t *sequence_object = NULL;
-	static char *function                           = "pyfsxfs_extended_attributes_new";
+	static char *function                          = "pyfsxfs_extended_attributes_new";
 
 	if( parent_object == NULL )
 	{

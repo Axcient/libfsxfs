@@ -1,7 +1,7 @@
 /*
  * Memory functions
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -83,7 +83,7 @@ extern "C" {
 #elif defined( HAVE_REALLOC )
 #define memory_reallocate( buffer, size ) \
 	realloc( (void *) buffer, size )
-#endif
+#endif /* defined( HAVE_GLIB_H ) */
 
 /* Memory free
  */

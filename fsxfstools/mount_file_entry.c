@@ -1,7 +1,7 @@
 /*
  * Mount file entry
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -788,9 +788,9 @@ int mount_file_entry_get_sub_file_entry_by_index(
      libcerror_error_t **error )
 {
 	libfsxfs_file_entry_t *sub_fsxfs_file_entry = NULL;
-	system_character_t *filename                  = NULL;
-	static char *function                         = "mount_file_entry_get_sub_file_entry_by_index";
-	size_t filename_size                          = 0;
+	system_character_t *filename                = NULL;
+	static char *function                       = "mount_file_entry_get_sub_file_entry_by_index";
+	size_t filename_size                        = 0;
 
 	if( file_entry == NULL )
 	{

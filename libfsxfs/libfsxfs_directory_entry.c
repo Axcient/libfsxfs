@@ -1,7 +1,7 @@
 /*
  * Directory entry functions
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -85,7 +85,12 @@ int libfsxfs_directory_entry_initialize(
 		 "%s: unable to clear directory entry.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *directory_entry );
+
+		*directory_entry = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

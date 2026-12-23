@@ -1,7 +1,7 @@
 /*
  * Inode information functions
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -92,7 +92,12 @@ int libfsxfs_inode_information_initialize(
 		 "%s: unable to clear inode information.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *inode_information );
+
+		*inode_information = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

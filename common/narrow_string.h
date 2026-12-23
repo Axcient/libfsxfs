@@ -1,7 +1,7 @@
 /*
  * Narrow character string functions
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -91,7 +91,7 @@ extern "C" {
 #elif defined( HAVE_STRCASECMP )
 #define narrow_string_compare_no_case( string1, string2, size ) \
 	strcasecmp( string1, string2 )
-#endif
+#endif /* defined( HAVE_GLIB_H ) */
 
 /* String copy
  */
@@ -122,9 +122,10 @@ extern "C" {
 	(char *) memrchr( (void *) string, (int) character, size )
 
 #elif defined( HAVE_STRRCHR ) || defined( WINAPI )
-/* (void)(size) is used to suppress unused variable warnings */
+/* (void) ( size ) is used to suppress unused variable warnings
+ */
 #define narrow_string_search_character_reverse( string, character, size ) \
-	strrchr( string, (int) character ); (void)(size)
+	strrchr( string, (int) character ); (void) ( size )
 #endif
 
 /* String sub-string search
@@ -151,7 +152,7 @@ extern "C" {
 #elif defined( HAVE_SNPRINTF ) || defined( WINAPI )
 #define narrow_string_snprintf( target, size, ... ) \
 	snprintf( target, size, __VA_ARGS__ )
-#endif
+#endif /* defined( HAVE_GLIB_H ) */
 
 /* String input conversion (sscanf)
  */

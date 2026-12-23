@@ -1,7 +1,7 @@
 /*
  * File system file system block header functions
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -91,7 +91,12 @@ int libfsxfs_file_system_block_header_initialize(
 		 "%s: unable to clear file system block header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *file_system_block_header );
+
+		*file_system_block_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -183,7 +188,7 @@ int libfsxfs_file_system_block_header_read_data(
 	}
 	else
 	{
-		header_data_size = sizeof( fsxfs_file_system_block_header_v2_t );
+		header_data_size = sizeof( fsxfs_file_system_block_header_v1_t );
 	}
 	if( data == NULL )
 	{
@@ -222,15 +227,15 @@ int libfsxfs_file_system_block_header_read_data(
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
 	byte_stream_copy_to_uint32_big_endian(
-	 ( (fsxfs_file_system_block_header_v2_t *) data )->next_block_number,
+	 ( (fsxfs_file_system_block_header_v1_t *) data )->next_block_number,
 	 file_system_block_header->next_block_number );
 
 	byte_stream_copy_to_uint32_big_endian(
-	 ( (fsxfs_file_system_block_header_v2_t *) data )->previous_block_number,
+	 ( (fsxfs_file_system_block_header_v1_t *) data )->previous_block_number,
 	 file_system_block_header->previous_block_number );
 
 	byte_stream_copy_to_uint16_big_endian(
-	 ( (fsxfs_file_system_block_header_v2_t *) data )->signature,
+	 ( (fsxfs_file_system_block_header_v1_t *) data )->signature,
 	 file_system_block_header->signature );
 
 #if defined( HAVE_DEBUG_OUTPUT )
@@ -252,7 +257,7 @@ int libfsxfs_file_system_block_header_read_data(
 		 file_system_block_header->signature );
 
 		byte_stream_copy_to_uint16_big_endian(
-		 ( (fsxfs_file_system_block_header_v2_t *) data )->unknown1,
+		 ( (fsxfs_file_system_block_header_v1_t *) data )->unknown1,
 		 value_16bit );
 		libcnotify_printf(
 		 "%s: unknown1\t\t\t: 0x%04" PRIx16 "\n",

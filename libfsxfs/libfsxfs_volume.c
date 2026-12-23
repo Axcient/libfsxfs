@@ -1,7 +1,7 @@
 /*
  * Volume functions
  *
- * Copyright (C) 2020-2025, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2020-2026, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -552,9 +552,8 @@ int libfsxfs_volume_open_wide(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_OPEN_FAILED,
-		 "%s: unable to open volume: %ls.",
-		 function,
-		 filename );
+		 "%s: unable to open volume.",
+		 function );
 
 		goto on_error;
 	}
@@ -773,7 +772,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 	}
 	return( -1 );
 }
@@ -848,7 +847,8 @@ int libfsxfs_volume_close(
 			}
 		}
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( internal_volume->file_io_handle_opened_in_library != 0 )
 	{
 		if( libbfio_handle_close(
@@ -1007,6 +1007,20 @@ int libfsxfs_internal_volume_open_read(
 
 		return( -1 );
 	}
+	if( libbfio_handle_get_size(
+	     file_io_handle,
+	     &( internal_volume->io_handle->volume_size ),
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve file size.",
+		 function );
+
+		goto on_error;
+	}
 	do
 	{
 #if defined( HAVE_DEBUG_OUTPUT )
@@ -1055,7 +1069,10 @@ int libfsxfs_internal_volume_open_read(
 		{
 			internal_volume->superblock                                      = superblock;
 			internal_volume->io_handle->format_version                       = superblock->format_version;
+			internal_volume->io_handle->feature_flags                        = superblock->feature_flags;
 			internal_volume->io_handle->secondary_feature_flags              = superblock->secondary_feature_flags;
+			internal_volume->io_handle->read_only_compatible_features_flags  = superblock->read_only_compatible_features_flags;
+			internal_volume->io_handle->incompatible_features_flags          = superblock->incompatible_features_flags;
 			internal_volume->io_handle->block_size                           = superblock->block_size;
 			internal_volume->io_handle->allocation_group_size                = superblock->allocation_group_size;
 			internal_volume->io_handle->inode_size                           = superblock->inode_size;
@@ -1245,6 +1262,126 @@ int libfsxfs_volume_get_format_version(
 	*format_version = internal_volume->io_handle->format_version;
 
 #if defined( HAVE_LIBFSXFS_MULTI_THREAD_SUPPORT )
+	if( libcthreads_read_write_lock_release_for_read(
+	     internal_volume->read_write_lock,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to release read/write lock for reading.",
+		 function );
+
+		return( -1 );
+	}
+#endif
+	return( 1 );
+}
+
+/* Retrieves the feature flags
+ * Returns 1 if successful or -1 on error
+ */
+int libfsxfs_volume_get_features_flags(
+     libfsxfs_volume_t *volume,
+     uint32_t *compatible_features_flags,
+     uint32_t *read_only_compatible_features_flags,
+     uint32_t *incompatible_features_flags,
+     uint32_t *journal_incompatible_features_flags,
+     libcerror_error_t **error )
+{
+	libfsxfs_internal_volume_t *internal_volume = NULL;
+	static char *function                       = "libfsxfs_volume_get_features_flags";
+
+	if( volume == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid volume.",
+		 function );
+
+		return( -1 );
+	}
+	internal_volume = (libfsxfs_internal_volume_t *) volume;
+
+	if( internal_volume->superblock == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
+		 "%s: invalid volume - missing superblock.",
+		 function );
+
+		return( -1 );
+	}
+	if( compatible_features_flags == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid compatible features flags.",
+		 function );
+
+		return( -1 );
+	}
+	if( read_only_compatible_features_flags == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid read-only compatible features flags.",
+		 function );
+
+		return( -1 );
+	}
+	if( incompatible_features_flags == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid incompatible features flags.",
+		 function );
+
+		return( -1 );
+	}
+	if( journal_incompatible_features_flags == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid journal incompatible features flags.",
+		 function );
+
+		return( -1 );
+	}
+#if defined( HAVE_LIBFSEXT_MULTI_THREAD_SUPPORT )
+	if( libcthreads_read_write_lock_grab_for_read(
+	     internal_volume->read_write_lock,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to grab read/write lock for reading.",
+		 function );
+
+		return( -1 );
+	}
+#endif
+	*compatible_features_flags           = internal_volume->superblock->compatible_features_flags;
+	*read_only_compatible_features_flags = internal_volume->superblock->read_only_compatible_features_flags;
+	*incompatible_features_flags         = internal_volume->superblock->incompatible_features_flags;
+	*journal_incompatible_features_flags = internal_volume->superblock->journal_incompatible_features_flags;
+
+#if defined( HAVE_LIBFSEXT_MULTI_THREAD_SUPPORT )
 	if( libcthreads_read_write_lock_release_for_read(
 	     internal_volume->read_write_lock,
 	     error ) != 1 )
@@ -1603,17 +1740,102 @@ int libfsxfs_volume_get_utf16_label(
 }
 
 /* Retrieves the root directory file entry
- * Returns 1 if successful or -1 on error
+ * Returns 1 if successful, 0 if not available or -1 on error
+ */
+int libfsxfs_internal_volume_get_root_directory(
+     libfsxfs_internal_volume_t *internal_volume,
+     libfsxfs_file_entry_t **file_entry,
+     libcerror_error_t **error )
+{
+	libfsxfs_inode_t *inode = NULL;
+	static char *function   = "libfsxfs_internal_volume_get_root_directory";
+
+	if( internal_volume == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid volume.",
+		 function );
+
+		return( -1 );
+	}
+	if( internal_volume->superblock == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
+		 "%s: invalid internal volume - missing superblock.",
+		 function );
+
+		return( -1 );
+	}
+	if( internal_volume->superblock->root_directory_inode_number == 0xffffffffffffffffUL )
+	{
+		return( 0 );
+	}
+	if( libfsxfs_file_system_get_inode_by_number(
+	     internal_volume->file_system,
+	     internal_volume->io_handle,
+	     internal_volume->file_io_handle,
+	     internal_volume->superblock->root_directory_inode_number,
+	     &inode,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve inode: %" PRIu64 ".",
+		 function,
+		 internal_volume->superblock->root_directory_inode_number );
+
+		goto on_error;
+	}
+	if( libfsxfs_file_entry_initialize(
+	     file_entry,
+	     internal_volume->io_handle,
+	     internal_volume->file_io_handle,
+	     internal_volume->file_system,
+	     internal_volume->superblock->root_directory_inode_number,
+	     inode,
+	     NULL,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 "%s: unable to create file entry.",
+		 function );
+
+		goto on_error;
+	}
+	return( 1 );
+
+on_error:
+	if( inode != NULL )
+	{
+		libfsxfs_inode_free(
+		 &inode,
+		 NULL );
+	}
+	return( -1 );
+}
+
+/* Retrieves the root directory file entry
+ * Returns 1 if successful, 0 if not available or -1 on error
  */
 int libfsxfs_volume_get_root_directory(
      libfsxfs_volume_t *volume,
      libfsxfs_file_entry_t **file_entry,
      libcerror_error_t **error )
 {
-	libfsxfs_inode_t *inode                     = NULL;
 	libfsxfs_internal_volume_t *internal_volume = NULL;
 	static char *function                       = "libfsxfs_volume_get_root_directory";
-	int result                                  = 1;
+	int result                                  = 0;
 
 	if( volume == NULL )
 	{
@@ -1628,17 +1850,6 @@ int libfsxfs_volume_get_root_directory(
 	}
 	internal_volume = (libfsxfs_internal_volume_t *) volume;
 
-	if( internal_volume->superblock == NULL )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
-		 "%s: invalid internal volume - missing superblock.",
-		 function );
-
-		return( -1 );
-	}
 	if( file_entry == NULL )
 	{
 		libcerror_error_set(
@@ -1676,44 +1887,19 @@ int libfsxfs_volume_get_root_directory(
 		return( -1 );
 	}
 #endif
-	if( libfsxfs_file_system_get_inode_by_number(
-	     internal_volume->file_system,
-	     internal_volume->io_handle,
-	     internal_volume->file_io_handle,
-	     internal_volume->superblock->root_directory_inode_number,
-	     &inode,
-	     error ) != 1 )
+	result = libfsxfs_internal_volume_get_root_directory(
+	          internal_volume,
+	          file_entry,
+	          error );
+
+	if( result == -1 )
 	{
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve inode: %" PRIu64 ".",
-		 function,
-		 internal_volume->superblock->root_directory_inode_number );
-
-		result = -1;
-	}
-	else if( libfsxfs_file_entry_initialize(
-	          file_entry,
-	          internal_volume->io_handle,
-	          internal_volume->file_io_handle,
-	          internal_volume->file_system,
-	          internal_volume->superblock->root_directory_inode_number,
-	          inode,
-	          NULL,
-	          error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-		 "%s: unable to create file entry.",
+		 "%s: unable to retrieve root directory.",
 		 function );
-
-		libfsxfs_inode_free(
-		 &inode,
-		 NULL );
 
 		result = -1;
 	}
